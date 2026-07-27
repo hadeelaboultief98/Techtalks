@@ -1,0 +1,32 @@
+import { auth } from "@/lib/auth";
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+
+export default async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Protected routes that require authentication
+  const protectedPaths = ["/blogs/new", "/profile/edit"];
+  const isProtectedPath = protectedPaths.some((path) => pathname.startsWith(path));
+  const isEditBlogPath = /\/blogs\/[^/]+\/edit/.test(pathname);
+
+  if (isProtectedPath || isEditBlogPath) {
+    const session = await auth();
+
+    if (!session) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("callbackUrl", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: [
+    "/blogs/new",
+    "/blogs/:slug/edit",
+    "/profile/edit",
+  ],
+};
