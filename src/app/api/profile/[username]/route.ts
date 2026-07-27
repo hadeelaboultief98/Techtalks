@@ -22,7 +22,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     const user = await User.findOne({ username })
       .select("-providerIds -email")
-      .lean();
+      
 
     if (!user) {
       return apiError("User not found", 404);
